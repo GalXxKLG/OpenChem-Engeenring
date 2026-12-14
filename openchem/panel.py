@@ -3,6 +3,7 @@ from io import BytesIO
 import pandas as pd
 import streamlit as st
 from openchem import ingenieria as e
+from openchem import avanzados as a
 
 # Etiqueta, valor inicial, paso, formato: se conserva la precisión visible.
 def campo(label,value):
@@ -104,11 +105,52 @@ MODELOS={
         e.emisiones,["Emisiones (kg CO₂e)","Intensidad (kg CO₂e/kg producto)"]),
 }
 
-NUMERICOS=["Interpolación Newton / Lagrange","Regresión lineal"]
+
+MODELOS.update({
+ "Potencia de bombeo": ("Ingeniería de fluidos",r"\dot W_h=\rho g QH,\quad \dot W_{eje}=\dot W_h/\eta",
+ "Altura manométrica total dada; no incluye pérdidas eléctricas del motor.",
+ [("Caudal (m³/s)",.01),("Densidad (kg/m³)",998),("Altura (m)",15),("Eficiencia",.75)],a.bomba,["Potencia hidráulica (W)","Potencia al eje (W)"]),
+ "Velocidad mínima de fluidización": ("Ingeniería de fluidos",r"Ar=\frac{gd_p^3\rho_f(\rho_p-\rho_f)}{\mu^2},\quad Re_{mf}=\sqrt{33.7^2+0.0408Ar}-33.7",
+ "Correlación Wen–Yu para partículas aproximadamente esféricas; no predice expansión ni arrastre.",
+ [("Diámetro de partícula (m)",.001),("Densidad de partícula (kg/m³)",2500),("Densidad de fluido (kg/m³)",1000),("Viscosidad (Pa s)",.001)],a.fluidizacion,["Archimedes","Re mínimo","Velocidad mínima (m/s)"]),
+ "Intercambiador (efectividad-NTU)": ("Ingeniería de calor",r"NTU=\frac{UA}{C_{min}},\quad \dot Q=\varepsilon C_{min}(T_{h,i}-T_{c,i})",
+ "Contracorriente ideal, capacidades térmicas constantes, sin cambio de fase.",
+ [("U (W/m² K)",250),("Área (m²)",5),("Capacidad caliente (W/K)",2000),("Capacidad fría (W/K)",1500),("Entrada caliente (°C)",90),("Entrada fría (°C)",20)],a.ntu,["NTU","Efectividad","Calor (W)","Salida caliente (°C)","Salida fría (°C)"]),
+ "Cinética de Arrhenius": ("Reactores homogéneos",r"k=k_{ref}\exp\left[\frac{E_a}{R}\left(\frac1{T_{ref}}-\frac1T\right)\right]",
+ "Energía de activación constante; k conserva las unidades de kref.",
+ [("k de referencia",.002),("Ea (kJ/mol)",50),("Temperatura de referencia (K)",298.15),("Temperatura (K)",330)],a.arrhenius,["Constante cinética"]),
+ "Dimensionamiento CSTR y PFR": ("Reactores homogéneos",r"V_{CSTR}=\frac{QX}{k(1-X)},\quad V_{PFR}=-\frac Qk\ln(1-X)",
+ "Primer orden irreversible, flujo volumétrico constante y operación isotérmica.",
+ [("Caudal (L/s)",1),("k (1/s)",.02),("Conversión objetivo",.8)],a.volumen_reactores,["Volumen CSTR (L)","Volumen PFR (L)"]),
+ "Destilación: Fenske": ("Termodinámica y separación",r"N_{min}=\frac{\ln[(x_D/(1-x_D))((1-x_B)/x_B)]}{\ln\alpha}",
+ "Etapas teóricas mínimas a reflujo total, volatilidad relativa constante; no calcula una columna a reflujo finito.",
+ [("Volatilidad relativa",2.4),("x destilado",.95),("x fondos",.05)],a.fenske,["Etapas mínimas teóricas"]),
+ "Absorción: Kremser": ("Termodinámica y separación",r"A=\frac{L}{mG},\quad \frac{Y_{out}}{Y_{in}}=\frac1{\sum_{i=0}^{N}A^i}",
+ "Solvente limpio, equilibrio lineal, caudales constantes en base libre de soluto; etapas ideales.",
+ [("L (mol/s)",150),("G (mol/s)",100),("Pendiente m",1.2),("Y de entrada (mol/mol)",.1),("Etapas ideales (entero)",4)],a.absorcion,["Factor de absorción","Y de salida (mol/mol)","Fracción removida"]),
+ "Presión de vapor: Antoine": ("Termodinámica y separación",r"\log_{10}P=A-\frac{B}{T+C}",
+ "Constantes con presión en mmHg y T en °C. Ejemplo agua, aproximadamente 1–100 °C; verifica el rango de tus constantes.",
+ [("Constante A",8.07131),("Constante B",1730.63),("Constante C",233.426),("Temperatura (°C)",80)],a.antoine,["Presión (mmHg)","Presión (kPa)"]),
+ "Ecuación de Van der Waals": ("Termodinámica y separación",r"P=\frac{RT}{V_m-b}-\frac{a}{V_m^2},\quad Z=\frac{PV_m}{RT}",
+ "Modelo de gas real; no selecciona fases ni comprueba estabilidad termodinámica.",
+ [("Temperatura (K)",300),("Volumen molar (m³/mol)",.024),("a (Pa m⁶/mol²)",.364),("b (m³/mol)",.00004267)],a.van_der_waals,["Presión (Pa)","Factor de compresibilidad"]),
+ "Titulación ácido fuerte/base fuerte": ("Química analítica",r"[H^+]-[OH^-]=\frac{C_aV_a-C_bV_b}{V_a+V_b},\quad K_w=10^{-14}",
+ "Monoprótico, disolución ideal a 25 °C; volúmenes aditivos. Considera autoionización del agua.",
+ [("Ácido (mol/L)",.1),("Volumen ácido (mL)",25),("Base (mol/L)",.1),("Volumen base (mL)",20)],a.titulacion_acido,["pH","Volumen de equivalencia (mL)"]),
+ "Valor presente neto": ("Ingeniería de proyectos",r"VPN=-I_0+\sum_{t=1}^{n}\frac{F}{(1+i)^t}",
+ "Flujo neto uniforme al fin de cada año. Moneda consistente; sin impuestos ni valor residual.",
+ [("Inversión inicial (MXN)",100000),("Flujo anual neto (MXN)",30000),("Tasa anual (fracción)",.12),("Años (entero)",5)],a.vpn,["VPN (MXN)"]),
+ "Propagación de incertidumbre": ("Química analítica",r"z=xy,\quad u_z=\sqrt{y^2u_x^2+x^2u_y^2}",
+ "Producto de variables independientes, incertidumbres estándar; aproximación de primer orden.",
+ [("x",2),("u(x)",.1),("y",3),("u(y)",.2)],a.incertidumbre_producto,["Producto","Incertidumbre estándar"]),
+})
+
+NUMERICOS=["Interpolación Newton / Lagrange","Regresión lineal","Integración por trapecios"]
 GRUPOS={}
 for nombre,modelo in MODELOS.items():
     GRUPOS.setdefault(modelo[0],[]).append(nombre)
 GRUPOS["Métodos numéricos"]=NUMERICOS
+GRUPOS["Control de procesos"].append("Simulador PID")
 
 
 def _numericos(nombre):
@@ -126,13 +168,20 @@ def _numericos(nombre):
     if nombre==NUMERICOS[0]:
         st.latex(r"P(x)=\sum_i y_i\prod_{j\ne i}\frac{x-x_j}{x_i-x_j}")
         x=campo("x a evaluar",1.5)
-        a,b=e.lagrange(xs,ys,x),e.newton(xs,ys,x)
+        vlag,vnew=e.lagrange(xs,ys,x),e.newton(xs,ys,x)
         if not min(xs)<=x<=max(xs):
             st.warning("Extrapolación: el resultado puede no ser confiable.")
-        st.metric("Lagrange",f"{a:.9g}")
-        st.metric("Newton",f"{b:.9g}")
+        st.metric("Lagrange",f"{vlag:.9g}")
+        st.metric("Newton",f"{vnew:.9g}")
         st.caption("Los dos métodos representan el mismo polinomio; puede haber diferencias de redondeo.")
-        exportar({"Método":["Lagrange","Newton"],"x":[x,x],"P(x)":[a,b]},"interpolacion")
+        exportar({"Método":["Lagrange","Newton"],"x":[x,x],"P(x)":[vlag,vnew]},"interpolacion")
+    elif nombre=="Integración por trapecios":
+        st.latex(r"I\approx\sum_i\frac{(x_{i+1}-x_i)(y_i+y_{i+1})}{2}")
+        resultado=a.trapecio(xs,ys)
+        st.metric("Integral aproximada",f"{resultado:.9g}")
+        df=pd.DataFrame({"x":xs,"y":ys})
+        st.area_chart(df.set_index("x"))
+        exportar({"Integral":[resultado]},"integracion")
     else:
         st.latex(r"y=mx+b")
         m,b,r2=e.regresion_lineal(xs,ys)
@@ -145,6 +194,22 @@ def _numericos(nombre):
 
 
 def mostrar(nombre):
+    if nombre=="Simulador PID":
+        st.header(nombre)
+        st.caption("Proceso lineal de primer orden, ganancia unitaria. PID ideal discreto, sin saturación ni ruido; derivada sobre la medición.")
+        st.latex(r"\tau\dot y+y=u")
+        cols=st.columns(2)
+        entradas=[("Kp",1.),("Ki (1/s)",.3),("Kd (s)",0.),("Tau (s)",10.),("Consigna",1.),("Paso (s)",.2),("Duración (s)",60.)]
+        vals=[]
+        for i,(label,val) in enumerate(entradas):
+            with cols[i%2]:
+                vals.append(campo(label,val))
+        df=pd.DataFrame(a.pid(*vals),columns=["Tiempo (s)","Consigna","Respuesta","Acción de control"])
+        st.line_chart(df.set_index("Tiempo (s)")[["Consigna","Respuesta"]])
+        st.line_chart(df.set_index("Tiempo (s)")[["Acción de control"]])
+        st.metric("Respuesta final",f"{df['Respuesta'].iloc[-1]:.6g}")
+        exportar(df,"simulacion_pid")
+        return
     if nombre in NUMERICOS:
         _numericos(nombre)
         return
@@ -159,15 +224,17 @@ def mostrar(nombre):
             vals.append(campo(label,valor))
     resultados=funcion(*vals)
     st.subheader("Resultados")
-    for label,valor in zip(salidas,resultados):
-        st.metric(label,f"{valor:.8g}" if valor is not None else "Fase ausente")
-    with st.expander("Procedimiento y datos de cálculo",expanded=True):
+    metricas=st.columns(min(3,len(salidas)))
+    for i,(label,valor) in enumerate(zip(salidas,resultados)):
+        metricas[i%len(metricas)].metric(label,f"{valor:.8g}" if valor is not None else "Fase ausente")
+    with st.expander("Modelo, datos y procedimiento",expanded=False):
         st.markdown("**1. Datos de entrada y unidades**")
         st.table(pd.DataFrame({"Variable":[i[0] for i in entradas],"Valor":vals}))
         st.markdown("**2. Modelo matemático**")
         st.latex(formula)
         st.markdown("**3. Evaluación numérica**")
         st.write("Se sustituyen los valores de la tabla anterior en el modelo y se obtienen los resultados siguientes.")
+    st.divider()
     exportar({"Variable":[i[0] for i in entradas]+salidas,
               "Valor":vals+[v if v is not None else "Fase ausente" for v in resultados],
               "Tipo":["Entrada"]*len(vals)+["Resultado"]*len(salidas)}, "openchem_resultados")

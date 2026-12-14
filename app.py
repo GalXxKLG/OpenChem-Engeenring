@@ -4,6 +4,7 @@ import pandas as pd
 import streamlit as st
 from openchem.panel import GRUPOS, mostrar
 from openchem import __version__
+from openchem.diseno import aplicar, inicio
 
 from openchem.calculos import (
     R, calor_sensible, concentracion_batch_primer_orden, convertir,
@@ -12,17 +13,22 @@ from openchem.calculos import (
 )
 
 st.set_page_config(page_title="OpenChem Engineering", page_icon="⚗️", layout="wide")
-st.title("⚗️ OpenChem Engineering")
-st.caption(f"Herramientas de ingeniería química · Software libre · v{__version__}")
-st.info("Uso educativo. Verifica supuestos y resultados antes de usarlos en aplicaciones reales.")
+aplicar()
+st.sidebar.title("OpenChem")
+st.sidebar.caption(f"ENGINEERING / v{__version__}")
 
 st.sidebar.markdown("[Código fuente y contribuciones](https://github.com/GalXxKLG/OpenChem-Engeenring)")
 grupos = {
     "Fundamentos": ["Gas ideal", "Flujo en tuberías", "Calor sensible", "Reactores", "Conversión de unidades"],
     **GRUPOS,
 }
-grupo = st.sidebar.selectbox("Materia", list(grupos))
-seccion = st.sidebar.radio("Herramientas", grupos[grupo])
+grupo = st.sidebar.selectbox("Materia", ["Inicio", *grupos], key="materia")
+if grupo == "Inicio":
+    inicio(grupos,__version__)
+    st.stop()
+seccion = st.sidebar.radio("Herramientas", grupos[grupo],key="herramienta_"+grupo)
+st.caption(f"LABORATORIO / {grupo.upper()}")
+st.title("OpenChem Engineering",anchor=False)
 st.sidebar.caption("Selecciona una materia para explorar los modelos disponibles.")
 try:
     if seccion == "Gas ideal":

@@ -2,7 +2,7 @@
 
 Proyecto de código abierto para estudiantes de ingeniería química. Incluye calculadoras educativas, documentación en español e interfaz web en Streamlit.
 
-**Estado:** versión 0.2.0. No es software certificado para diseño industrial.
+**Estado:** versión 0.3.0. No es software certificado para diseño industrial.
 
 ## Aplicación en línea
 
@@ -34,6 +34,21 @@ Acceso desde el navegador, sin instalar Python.
 | Sustentabilidad | Estimación de emisiones eléctricas |
 
 Las nuevas calculadoras muestran ecuaciones, supuestos, datos y resultados; permiten exportar CSV y Excel. No incluyen diseño mecánico, bases de datos termodinámicas ni validación experimental. Los factores de emisión son entradas del usuario, no valores oficiales.
+
+### Versión 0.3.0
+
+Nuevo catálogo navegable con búsqueda, diseño minimalista, resultados en tarjetas y 14 herramientas adicionales:
+
+- Fluidos: potencia de bombeo y fluidización Wen–Yu.
+- Calor: efectividad-NTU en contracorriente.
+- Reactores: Arrhenius y dimensionamiento CSTR/PFR.
+- Separación y termodinámica: Fenske, Kremser, Antoine y Van der Waals.
+- Química analítica: titulación ácido/base fuerte y propagación de incertidumbre.
+- Proyectos: valor presente neto.
+- Métodos numéricos: integración por trapecios.
+- Control: simulación PID de un proceso lineal de primer orden.
+
+Los modelos son educativos y los ejemplos son datos ilustrativos, no resultados experimentales.
 
 ## Referencias de estudio
 
@@ -93,7 +108,7 @@ Para participar, abre un Issue con un error o una propuesta, o crea un Pull Requ
 
 ## Próximos pasos
 
-Destilación McCabe-Thiele, absorción, modelos de control PID, regresión polinomial, balances con reacción y validación con casos publicados.
+Destilación McCabe–Thiele a reflujo finito, Peng–Robinson, regresión polinomial, balances con reacción y validación con casos publicados.
 
 ## Licencia
 
