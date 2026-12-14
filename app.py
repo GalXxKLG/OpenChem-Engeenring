@@ -14,6 +14,7 @@ st.title("⚗️ OpenChem Engineering")
 st.caption("Herramientas de ingeniería química · Software libre · v0.1.0")
 st.info("Uso educativo. Verifica supuestos y resultados antes de usarlos en aplicaciones reales.")
 
+st.sidebar.markdown("[Código fuente y contribuciones](https://github.com/GalXxKLG/OpenChem-Engeenring)")
 seccion = st.sidebar.radio(
     "Herramientas",
     ["Gas ideal", "Flujo en tuberías", "Calor sensible", "Reactores", "Conversión de unidades"],
@@ -24,7 +25,7 @@ try:
         st.latex(r"n = \frac{PV}{RT}")
         a, b, c = st.columns(3)
         p = a.number_input("Presión absoluta (Pa)", min_value=0.001, value=101325.0)
-        v = b.number_input("Volumen (m³)", min_value=0.000001, value=0.024)
+        v = b.number_input("Volumen (m³)", min_value=0.000001, value=0.024, step=0.001, format="%.6f")
         t = c.number_input("Temperatura (K)", min_value=0.001, value=298.15)
         st.metric("Cantidad de sustancia", f"{gas_ideal(p, v, t):.6g} mol")
         st.write(f"Sustitución: n = ({p:g} × {v:g}) / ({R:.7g} × {t:g})")
@@ -35,7 +36,7 @@ try:
         rho = a.number_input("Densidad (kg/m³)", min_value=0.001, value=998.0)
         mu = b.number_input("Viscosidad dinámica (Pa·s)", min_value=1e-8, value=0.001, format="%.6f")
         vel = c.number_input("Velocidad media (m/s)", min_value=0.0, value=1.0)
-        d = a.number_input("Diámetro interno (m)", min_value=0.000001, value=0.05)
+        d = a.number_input("Diámetro interno (m)", min_value=0.000001, value=0.05, step=0.001, format="%.6f")
         lon = b.number_input("Longitud (m)", min_value=0.0, value=10.0)
         rr = c.number_input("Rugosidad relativa ε/D (-)", min_value=0.0, max_value=0.05, value=0.0001, format="%.5f")
         re = reynolds(rho, vel, d, mu)
@@ -75,6 +76,8 @@ try:
             concentracion_batch_primer_orden(c0,k,x) for x in tiempos
         ]})
         st.line_chart(datos.set_index("Tiempo (s)"))
+        st.download_button("Descargar datos CSV", datos.to_csv(index=False).encode("utf-8-sig"),
+                           file_name="reactor_batch.csv", mime="text/csv")
         st.caption("Reacción irreversible, isotérmica, volumen constante y reactores ideales.")
     else:
         st.header("Conversión de unidades")
