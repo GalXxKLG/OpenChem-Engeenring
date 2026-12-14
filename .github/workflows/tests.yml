@@ -12,3 +12,10 @@ jobs:
           python-version: '3.11'
       - run: python -m pip install -r requirements-dev.txt
       - run: python -m pytest -q
+      - run: python -m pip install build twine
+      - run: python -m build && python -m twine check dist/*
+      - run: |
+          python -m venv /tmp/openchem-wheel
+          /tmp/openchem-wheel/bin/pip install --no-deps dist/*.whl
+          cd /tmp
+          /tmp/openchem-wheel/bin/python -c 'from openchem.calculos import gas_ideal; assert gas_ideal(101325, .024, 298.15) > 0'

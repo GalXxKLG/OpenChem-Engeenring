@@ -2,13 +2,21 @@
 
 Proyecto de código abierto para estudiantes de ingeniería química. Incluye calculadoras educativas, documentación en español e interfaz web en Streamlit.
 
-**Estado:** versión 0.5.0. No es software certificado para diseño industrial.
+**Estado:** versión 0.6.0. No es software certificado para diseño industrial.
 
 ## Aplicación en línea
 
 [**Abrir OpenChem Engineering**](https://openchem-engineering.streamlit.app/)
 
 Acceso desde el navegador, sin instalar Python.
+
+## Comunidad y biblioteca
+
+[![Pruebas](https://github.com/GalXxKLG/OpenChem-Engeenring/actions/workflows/tests.yml/badge.svg)](https://github.com/GalXxKLG/OpenChem-Engeenring/actions/workflows/tests.yml)
+
+[English README](README.en.md) · [Academy](docs/README.md) · [Contribuir](CONTRIBUTING.md) · [Ejercicios](docs/ejercicios.md) · [Impacto](docs/impacto.md)
+
+La biblioteca Python se puede instalar desde el repositorio con `python -m pip install .`. La publicación en PyPI está preparada pero no confirmada; consulta [los pasos de publicación](docs/publicacion.md). La versión 0.6.0 agrega Academy y un centro de comunidad en la aplicación, ocho ejercicios originales y documentación bilingüe.
 
 ## Herramientas
 

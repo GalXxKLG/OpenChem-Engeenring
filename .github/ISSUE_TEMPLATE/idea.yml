@@ -1,0 +1,21 @@
+name: Propuesta educativa o nuevo modelo
+description: Sugiere un ejercicio, modelo, traducción o mejora
+title: "[Propuesta] "
+body:
+  - type: textarea
+    id: proposal
+    attributes:
+      label: ¿Qué problema resolvería y para quién?
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Ecuaciones, unidades, fuente y casos de validación (si aplica)
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacidad
+      options:
+        - label: No incluyo datos personales ni material confidencial.
+          required: true

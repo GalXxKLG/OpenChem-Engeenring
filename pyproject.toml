@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "openchem-engineering"
+dynamic = ["version"]
+description = "Educational chemical engineering models in Python"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["chemical-engineering", "education", "thermodynamics", "reactors", "transport"]
+classifiers = ["Programming Language :: Python :: 3", "Topic :: Scientific/Engineering", "Intended Audience :: Education"]
+dependencies = []
+
+[project.optional-dependencies]
+web = ["streamlit>=1.32,<2", "pandas>=2,<3", "openpyxl>=3.1,<4", "altair>=5,<7"]
+
+[project.urls]
+Homepage = "https://openchem-engineering.streamlit.app/"
+Repository = "https://github.com/GalXxKLG/OpenChem-Engeenring"
+Issues = "https://github.com/GalXxKLG/OpenChem-Engeenring/issues"
+Documentation = "https://github.com/GalXxKLG/OpenChem-Engeenring/tree/main/docs"
+
+[tool.setuptools]
+packages = ["openchem"]
+
+[tool.setuptools.dynamic]
+version = {attr = "openchem.__version__"}
