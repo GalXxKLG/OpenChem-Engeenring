@@ -6,6 +6,7 @@ from openchem.panel import GRUPOS, mostrar, teoria
 from openchem.aprendizaje import GUIA
 from openchem.visualizacion import sensibilidad, curva
 from openchem import __version__
+from openchem.comunidad import comunidad, registrar
 from openchem.diseno import aplicar, inicio, marca, encabezado, guardar_reciente, pie, lectura, seccion as rotulo
 
 from openchem.calculos import (
@@ -24,12 +25,17 @@ grupos = {
     "Fundamentos": ["Gas ideal", "Flujo en tuberías", "Calor sensible", "Reactores", "Conversión de unidades"],
     **GRUPOS,
 }
-grupo = st.sidebar.selectbox("Materia", ["Inicio", *grupos], key="materia")
+grupo = st.sidebar.selectbox("Materia", ["Inicio", "Academy y comunidad", *grupos], key="materia")
 if grupo == "Inicio":
     inicio(grupos,__version__)
     st.stop()
+if grupo == "Academy y comunidad":
+    comunidad()
+    pie(__version__)
+    st.stop()
 seccion = st.sidebar.radio("Herramientas", grupos[grupo],key="herramienta_"+grupo)
 guardar_reciente(grupo,seccion)
+registrar(grupo,seccion)
 encabezado(grupo,seccion,GUIA[seccion][0])
 st.sidebar.divider()
 st.sidebar.link_button("Código fuente ↗","https://github.com/GalXxKLG/OpenChem-Engeenring",use_container_width=True)

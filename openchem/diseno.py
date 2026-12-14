@@ -134,6 +134,10 @@ def inicio(grupos,version):
     for col,(icon,t,d) in zip(st.columns(3),[("ƒ","Calcula","Modelos con unidades, ecuaciones y resultados."),("↗","Visualiza","Curvas y sensibilidad de las variables."),("◎","Comprende","Explicaciones, supuestos y lectura física.")]):
         col.markdown(f'<div class="oc-feature"><div class="oc-logo">{icon}</div><div><strong>{t}</strong><p>{d}</p></div></div>',unsafe_allow_html=True)
     st.divider()
+    st.subheader("Aprende y contribuye",anchor=False)
+    st.caption("Ejercicios originales, guías bilingües y tareas reales para la comunidad.")
+    st.button("Abrir Academy y comunidad →",on_click=lambda:st.session_state.update({"materia":"Academy y comunidad"}),use_container_width=True)
+    st.divider()
     st.subheader("Catálogo de herramientas",anchor=False)
     buscar=st.text_input("Buscar en el laboratorio",placeholder="Ej. Ergun, reactores, calor, pH…")
     if buscar.strip():

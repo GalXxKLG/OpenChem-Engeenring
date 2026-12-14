@@ -5,7 +5,7 @@ def test_todas_las_pantallas():
     app=AppTest.from_file(Path(__file__).resolve().parents[1] / "app.py",default_timeout=30).run()
     assert not app.exception
     for grupo in app.sidebar.selectbox[0].options:
-        if grupo=="Inicio":
+        if grupo in ("Inicio","Academy y comunidad"):
             continue
         app.sidebar.selectbox[0].select(grupo).run()
         assert not app.exception
