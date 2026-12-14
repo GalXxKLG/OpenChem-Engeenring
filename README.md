@@ -4,6 +4,12 @@ Proyecto de código abierto para estudiantes de ingeniería química. Incluye ca
 
 **Estado:** versión inicial 0.1.0. No es software certificado para diseño industrial.
 
+## Aplicación en línea
+
+[**Abrir OpenChem Engineering**](https://openchem-engineering.streamlit.app/)
+
+Acceso desde el navegador, sin instalar Python.
+
 ## Herramientas
 
 - Ley de gases ideales: n = PV/(RT).
@@ -11,7 +17,7 @@ Proyecto de código abierto para estudiantes de ingeniería química. Incluye ca
 - Calor sensible: Q = m Cp (Tf − Ti).
 - Reactores ideales Batch, CSTR y PFR de primer orden.
 - Conversión de unidades de presión, temperatura, energía y caudal.
-- Gráficas de concentración en un reactor Batch.
+- Gráficas de concentración en un reactor Batch con descarga CSV.
 
 ## Instalación
 
@@ -39,7 +45,7 @@ Abre en tu navegador el enlace local que muestre Streamlit (normalmente http://l
 3. Selecciona el repositorio `GalXxKLG/OpenChem-Engeenring`, rama `main` y archivo principal `app.py`.
 4. Selecciona Python 3.11 si está disponible y despliega la aplicación.
 
-Streamlit instala las dependencias de `requirements.txt`. No se requieren credenciales ni servicios externos para las calculadoras. La URL pública se agregará aquí cuando se complete el despliegue.
+Streamlit instala las dependencias de `requirements.txt`. No se requieren credenciales ni servicios externos para las calculadoras. La aplicación del proyecto está disponible en https://openchem-engineering.streamlit.app/.
 
 ## Pruebas
 
