@@ -1,2 +1,60 @@
-# OpenChem-Engeenring
-Herramientas de código abierto para cálculos y simulaciones de ingeniería química.
+# ⚗️ OpenChem Engineering
+
+Proyecto de código abierto para estudiantes de ingeniería química. Incluye calculadoras educativas, documentación en español e interfaz web en Streamlit.
+
+**Estado:** versión inicial 0.1.0. No es software certificado para diseño industrial.
+
+## Herramientas
+
+- Ley de gases ideales: n = PV/(RT).
+- Flujo en tuberías: Reynolds, factor Darcy y caída de presión (sin pérdidas menores).
+- Calor sensible: Q = m Cp (Tf − Ti).
+- Reactores ideales Batch, CSTR y PFR de primer orden.
+- Conversión de unidades de presión, temperatura, energía y caudal.
+- Gráficas de concentración en un reactor Batch.
+
+## Instalación
+
+Requiere Python 3.10 o posterior.
+
+```bash
+git clone https://github.com/GalXxKLG/OpenChem-Engeenring.git
+cd OpenChem-Engeenring
+python -m venv .venv
+```
+
+Activa el entorno: Windows: `.venv\Scripts\activate`; macOS/Linux: `source .venv/bin/activate`.
+
+```bash
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+Abre en tu navegador el enlace local que muestre Streamlit (normalmente http://localhost:8501).
+
+## Pruebas
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest -q
+```
+
+GitHub Actions ejecuta las pruebas automáticamente cuando hay cambios.
+
+## Modelos y supuestos
+
+Los cálculos usan unidades SI y modelos simplificados. La aproximación de Swamee-Jain se usa para régimen turbulento, y para 2300 ≤ Re < 4000 no se estima el factor Darcy. Los reactores consideran reacción irreversible de primer orden, condiciones isotérmicas y densidad constante.
+
+**Importante:** valida cada resultado antes de utilizarlo para decisiones de seguridad, equipos o procesos industriales.
+
+## Contribuciones
+
+Para participar, abre un Issue con un error o una propuesta, o crea un Pull Request con mejoras y pruebas. Documenta los supuestos de cualquier ecuación nueva.
+
+## Próximos pasos
+
+Balances de materia, balances de energía, más modelos termodinámicos y exportación CSV.
+
+## Licencia
+
+MIT. Consulta el archivo LICENSE.
