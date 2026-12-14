@@ -2,6 +2,8 @@
 
 import pandas as pd
 import streamlit as st
+from openchem.panel import GRUPOS, mostrar
+from openchem import __version__
 
 from openchem.calculos import (
     R, calor_sensible, concentracion_batch_primer_orden, convertir,
@@ -11,14 +13,17 @@ from openchem.calculos import (
 
 st.set_page_config(page_title="OpenChem Engineering", page_icon="⚗️", layout="wide")
 st.title("⚗️ OpenChem Engineering")
-st.caption("Herramientas de ingeniería química · Software libre · v0.1.0")
+st.caption(f"Herramientas de ingeniería química · Software libre · v{__version__}")
 st.info("Uso educativo. Verifica supuestos y resultados antes de usarlos en aplicaciones reales.")
 
 st.sidebar.markdown("[Código fuente y contribuciones](https://github.com/GalXxKLG/OpenChem-Engeenring)")
-seccion = st.sidebar.radio(
-    "Herramientas",
-    ["Gas ideal", "Flujo en tuberías", "Calor sensible", "Reactores", "Conversión de unidades"],
-)
+grupos = {
+    "Fundamentos": ["Gas ideal", "Flujo en tuberías", "Calor sensible", "Reactores", "Conversión de unidades"],
+    **GRUPOS,
+}
+grupo = st.sidebar.selectbox("Materia", list(grupos))
+seccion = st.sidebar.radio("Herramientas", grupos[grupo])
+st.sidebar.caption("Selecciona una materia para explorar los modelos disponibles.")
 try:
     if seccion == "Gas ideal":
         st.header("Ley de los gases ideales")
@@ -79,7 +84,7 @@ try:
         st.download_button("Descargar datos CSV", datos.to_csv(index=False).encode("utf-8-sig"),
                            file_name="reactor_batch.csv", mime="text/csv")
         st.caption("Reacción irreversible, isotérmica, volumen constante y reactores ideales.")
-    else:
+    elif seccion == "Conversión de unidades":
         st.header("Conversión de unidades")
         opciones = {
             "Presión": ["Pa","kPa","bar","atm","psi"],
@@ -93,7 +98,9 @@ try:
         origen = b.selectbox("Desde", opciones[mag])
         destino = c.selectbox("Hasta", opciones[mag], index=1)
         st.metric("Resultado", f"{convertir(valor,origen,destino,mag):.8g} {destino}")
-except ValueError as error:
+    else:
+        mostrar(seccion)
+except (ValueError, OverflowError, ZeroDivisionError) as error:
     st.error(str(error))
 
 st.divider()

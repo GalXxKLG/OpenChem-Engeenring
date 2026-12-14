@@ -2,7 +2,7 @@
 
 Proyecto de código abierto para estudiantes de ingeniería química. Incluye calculadoras educativas, documentación en español e interfaz web en Streamlit.
 
-**Estado:** versión inicial 0.1.0. No es software certificado para diseño industrial.
+**Estado:** versión 0.2.0. No es software certificado para diseño industrial.
 
 ## Aplicación en línea
 
@@ -18,6 +18,31 @@ Acceso desde el navegador, sin instalar Python.
 - Reactores ideales Batch, CSTR y PFR de primer orden.
 - Conversión de unidades de presión, temperatura, energía y caudal.
 - Gráficas de concentración en un reactor Batch con descarga CSV.
+
+### Nuevos módulos en 0.2.0
+
+| Materia | Herramientas |
+|---|---|
+| Balances | Mezclador de materia y mezcla adiabática |
+| Fluidos | Ergun para lechos empacados |
+| Calor | Conducción de dos capas e intercambiador DTML |
+| Reactores | Batch de segundo orden y reversible A ⇌ B |
+| Termodinámica y separación | Raoult, Margules y flash binario |
+| Fenómenos de transporte | Difusión de Fick |
+| Control | Respuesta de tanque de primer orden |
+| Métodos numéricos | Newton, Lagrange y regresión lineal |
+| Sustentabilidad | Estimación de emisiones eléctricas |
+
+Las nuevas calculadoras muestran ecuaciones, supuestos, datos y resultados; permiten exportar CSV y Excel. No incluyen diseño mecánico, bases de datos termodinámicas ni validación experimental. Los factores de emisión son entradas del usuario, no valores oficiales.
+
+## Referencias de estudio
+
+- Felder, Rousseau y Bullard, *Elementary Principles of Chemical Processes*.
+- Bird, Stewart y Lightfoot, *Transport Phenomena*.
+- Fogler, *Elements of Chemical Reaction Engineering*.
+- Smith, Van Ness, Abbott y Swihart, *Introduction to Chemical Engineering Thermodynamics*.
+- Incropera et al., *Fundamentals of Heat and Mass Transfer*.
+- Chapra y Canale, *Numerical Methods for Engineers*.
 
 ## Instalación
 
@@ -68,7 +93,7 @@ Para participar, abre un Issue con un error o una propuesta, o crea un Pull Requ
 
 ## Próximos pasos
 
-Balances de materia, balances de energía, más modelos termodinámicos y exportación CSV.
+Destilación McCabe-Thiele, absorción, modelos de control PID, regresión polinomial, balances con reacción y validación con casos publicados.
 
 ## Licencia
 
