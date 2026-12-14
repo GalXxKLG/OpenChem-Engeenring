@@ -32,6 +32,15 @@ streamlit run app.py
 
 Abre en tu navegador el enlace local que muestre Streamlit (normalmente http://localhost:8501).
 
+## Publicar en Streamlit Community Cloud
+
+1. Inicia sesión en https://share.streamlit.io/ con GitHub.
+2. Crea una aplicación a partir de este repositorio público.
+3. Selecciona el repositorio `GalXxKLG/OpenChem-Engeenring`, rama `main` y archivo principal `app.py`.
+4. Selecciona Python 3.11 si está disponible y despliega la aplicación.
+
+Streamlit instala las dependencias de `requirements.txt`. No se requieren credenciales ni servicios externos para las calculadoras. La URL pública se agregará aquí cuando se complete el despliegue.
+
 ## Pruebas
 
 ```bash
