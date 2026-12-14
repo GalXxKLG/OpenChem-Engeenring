@@ -2,7 +2,7 @@
 
 Proyecto de código abierto para estudiantes de ingeniería química. Incluye calculadoras educativas, documentación en español e interfaz web en Streamlit.
 
-**Estado:** versión 0.3.0. No es software certificado para diseño industrial.
+**Estado:** versión 0.4.0. No es software certificado para diseño industrial.
 
 ## Aplicación en línea
 
@@ -49,6 +49,14 @@ Nuevo catálogo navegable con búsqueda, diseño minimalista, resultados en tarj
 - Control: simulación PID de un proceso lineal de primer orden.
 
 Los modelos son educativos y los ejemplos son datos ilustrativos, no resultados experimentales.
+
+### Versión 0.4.0 — laboratorio didáctico
+
+- Explicaciones desplegables, interpretación física y gráficos de sensibilidad interactivos.
+- Curvas de reactores, comparación de conversiones, interpolación y residuos.
+- Nuevas operaciones: balance con reacción, extracción líquido-líquido, adsorción de Langmuir, convección, dilución y transferencia por película.
+- Descarga de curvas en CSV; cada barrido cambia una sola variable y omite estados inválidos.
+- Las curvas son predicciones de modelos, no mediciones experimentales.
 
 ## Referencias de estudio
 
