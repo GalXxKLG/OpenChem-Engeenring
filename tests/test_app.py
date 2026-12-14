@@ -25,3 +25,23 @@ def test_busqueda_y_acceso():
     assert not app.exception
     assert not app.error
     assert app.sidebar.radio[0].value=="Lecho empacado (Ergun)"
+
+
+def test_guardar_y_restablecer():
+    app=AppTest.from_file(Path(__file__).resolve().parents[1] / "app.py",default_timeout=30).run()
+    app.text_input[0].set_value("Balance de materia").run()
+    [b for b in app.button if b.label=="Balance de materia"][0].click().run()
+    assert not app.exception
+    app.number_input(key="param_Balance de materia_0").set_value(200.).run()
+    [b for b in app.button if b.label=="Restablecer ejemplo"][0].click().run()
+    assert app.number_input(key="param_Balance de materia_0").value==100.
+    app.button(key="favorito_actual").click().run()
+    assert app.button(key="favorito_actual").label=="★ Guardado"
+    app.button(key="regreso_inicio").click().run()
+    assert app.sidebar.selectbox[0].value=="Inicio"
+    assert not app.exception
+
+def test_catalogo_didactico():
+    from openchem.aprendizaje import GUIA
+    from openchem.didactica import DETALLES
+    assert set(GUIA)==set(DETALLES)
