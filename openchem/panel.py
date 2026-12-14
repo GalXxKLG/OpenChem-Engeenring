@@ -7,10 +7,13 @@ from openchem import avanzados as a
 from openchem import operaciones as o
 from openchem.aprendizaje import GUIA, interpretar
 from openchem.visualizacion import sensibilidad, curva
+from openchem.diseno import seccion as rotulo, lectura
+from openchem.didactica import detalle, comparativa
 
 # Etiqueta, valor inicial, paso, formato: se conserva la precisión visible.
-def campo(label,value):
-    return st.number_input(label,value=float(value),format="%.8g",step=0.01 if abs(value)<1 else 1.0)
+def campo(label,value,key=None):
+    paso=max(abs(value)/100,1e-9) if value else .01
+    return st.number_input(label,value=float(value),format="%.8g",step=float(paso),key=key,help="Unidades según la etiqueta. Valor inicial ilustrativo: "+str(value))
 
 
 def exportar(datos, nombre):
@@ -174,7 +177,6 @@ GRUPOS["Control de procesos"].append("Simulador PID")
 
 
 def _numericos(nombre):
-    st.header(nombre)
     teoria(nombre)
     st.caption("Introduce pares x,y. Utiliza punto decimal y una fila por par. Máximo 50 puntos.")
     texto=st.text_area("Datos x,y","0,1\n1,3\n2,5\n3,7",height=140)
@@ -228,11 +230,13 @@ def teoria(nombre):
     with st.expander("Aprende el concepto · ¿cómo funciona?"):
         st.markdown(concepto)
         st.markdown("**Cómo interpretar:** "+lectura)
+        aplicacion,error=detalle(nombre)
+        st.markdown("**Aplicación:** "+aplicacion)
+        st.markdown("**Error común:** "+error)
 
 
 def mostrar(nombre):
     if nombre=="Simulador PID":
-        st.header(nombre)
         teoria(nombre)
         st.caption("Proceso lineal de primer orden, ganancia unitaria. PID ideal discreto, sin saturación ni ruido; derivada sobre la medición.")
         st.latex(r"\tau\dot y+y=u")
@@ -256,30 +260,44 @@ def mostrar(nombre):
     _,formula,nota,entradas,funcion,salidas=MODELOS[nombre]
     st.header(nombre)
     teoria(nombre)
-    st.latex(formula)
-    st.caption(nota)
-    st.markdown("##### Parámetros de operación")
-    cols=st.columns(2)
-    vals=[]
-    for i,(label,valor) in enumerate(entradas):
-        with cols[i%2]:
-            vals.append(campo(label,valor))
+    izquierda,derecha=st.columns([1,1.45],gap="large")
+    with izquierda:
+        with st.container(border=True):
+            rotulo("01 / Parámetros")
+            st.latex(formula)
+            st.caption(nota)
+            def restablecer():
+                for i,(_,valor) in enumerate(entradas):
+                    st.session_state[f"param_{nombre}_{i}"]=float(valor)
+            st.button("Restablecer ejemplo",key="reset_"+nombre,on_click=restablecer,use_container_width=True)
+            vals=[campo(label,valor,key=f"param_{nombre}_{i}") for i,(label,valor) in enumerate(entradas)]
     resultados=funcion(*vals)
-    st.subheader("Resultados")
-    metricas=st.columns(min(3,len(salidas)))
-    for i,(label,valor) in enumerate(zip(salidas,resultados)):
-        metricas[i%len(metricas)].metric(label,f"{valor:.8g}" if valor is not None else "Fase ausente")
-    st.markdown("##### Lectura de ingeniería")
-    st.write(interpretar(nombre,vals,resultados) or GUIA[nombre][1])
-    sensibilidad(nombre,entradas,vals,funcion,salidas,resultados,GUIA[nombre][2])
-    with st.expander("Modelo, datos y procedimiento",expanded=False):
+    with derecha:
+        with st.container(border=True):
+            rotulo("02 / Resultados del modelo")
+            metricas=st.columns(min(2,len(salidas)))
+            for i,(label,valor) in enumerate(zip(salidas,resultados)):
+                metricas[i%len(metricas)].metric(label,f"{valor:.8g}" if valor is not None else "Fase ausente")
+            lectura(interpretar(nombre,vals,resultados) or GUIA[nombre][1])
+            st.caption("Los valores se recalculan al modificar los parámetros.")
+    tab_g,tab_m,tab_d=st.tabs(["Análisis gráfico","Modelo y procedimiento","Datos y exportación"])
+    with tab_g:
+        with st.container(border=True):
+            rotulo("03 / Exploración paramétrica")
+            sensibilidad(nombre,entradas,vals,funcion,salidas,resultados,GUIA[nombre][2])
+        comparativa(nombre,vals)
+    with tab_m:
         st.markdown("**1. Datos de entrada y unidades**")
         st.table(pd.DataFrame({"Variable":[i[0] for i in entradas],"Valor":vals}))
-        st.markdown("**2. Modelo matemático**")
+        st.markdown("**2. Modelo matemático y supuestos**")
         st.latex(formula)
-        st.markdown("**3. Evaluación numérica**")
-        st.write("Se sustituyen los valores de la tabla anterior en el modelo y se obtienen los resultados siguientes.")
-    st.divider()
-    exportar({"Variable":[i[0] for i in entradas]+salidas,
-              "Valor":vals+[v if v is not None else "Fase ausente" for v in resultados],
-              "Tipo":["Entrada"]*len(vals)+["Resultado"]*len(salidas)}, "openchem_resultados")
+        st.write(nota)
+        st.markdown("**3. Resultados numéricos**")
+        st.table(pd.DataFrame({"Variable":salidas,"Valor":[v if v is not None else "Fase ausente" for v in resultados]}))
+        aplicacion,error=detalle(nombre)
+        st.markdown("**Aplicación:** "+aplicacion)
+        st.markdown("**Error frecuente:** "+error)
+    with tab_d:
+        exportar({"Variable":[i[0] for i in entradas]+salidas,
+                  "Valor":vals+[v if v is not None else "Fase ausente" for v in resultados],
+                  "Tipo":["Entrada"]*len(vals)+["Resultado"]*len(salidas)}, "openchem_resultados")

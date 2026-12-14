@@ -6,7 +6,7 @@ from openchem.panel import GRUPOS, mostrar, teoria
 from openchem.aprendizaje import GUIA
 from openchem.visualizacion import sensibilidad, curva
 from openchem import __version__
-from openchem.diseno import aplicar, inicio
+from openchem.diseno import aplicar, inicio, marca, encabezado, guardar_reciente, pie, lectura, seccion as rotulo
 
 from openchem.calculos import (
     R, calor_sensible, concentracion_batch_primer_orden, convertir,
@@ -16,10 +16,10 @@ from openchem.calculos import (
 
 st.set_page_config(page_title="OpenChem Engineering", page_icon="⚗️", layout="wide")
 aplicar()
-st.sidebar.title("OpenChem")
-st.sidebar.caption(f"ENGINEERING / v{__version__}")
+with st.sidebar:
+    marca(__version__)
 
-st.sidebar.markdown("[Código fuente y contribuciones](https://github.com/GalXxKLG/OpenChem-Engeenring)")
+st.sidebar.caption("ESPACIO DE TRABAJO")
 grupos = {
     "Fundamentos": ["Gas ideal", "Flujo en tuberías", "Calor sensible", "Reactores", "Conversión de unidades"],
     **GRUPOS,
@@ -29,13 +29,15 @@ if grupo == "Inicio":
     inicio(grupos,__version__)
     st.stop()
 seccion = st.sidebar.radio("Herramientas", grupos[grupo],key="herramienta_"+grupo)
-st.caption(f"LABORATORIO / {grupo.upper()}")
-st.title("OpenChem Engineering",anchor=False)
-st.sidebar.caption("Selecciona una materia para explorar los modelos disponibles.")
+guardar_reciente(grupo,seccion)
+encabezado(grupo,seccion,GUIA[seccion][0])
+st.sidebar.divider()
+st.sidebar.link_button("Código fuente ↗","https://github.com/GalXxKLG/OpenChem-Engeenring",use_container_width=True)
+st.sidebar.caption("Selecciona una materia para explorar sus herramientas.")
 try:
     if seccion == "Gas ideal":
-        st.header("Ley de los gases ideales")
         teoria(seccion)
+        rotulo("01 / Modelo y parámetros")
         st.latex(r"n = \frac{PV}{RT}")
         a, b, c = st.columns(3)
         p = a.number_input("Presión absoluta (Pa)", min_value=0.001, value=101325.0)
@@ -43,11 +45,11 @@ try:
         t = c.number_input("Temperatura (K)", min_value=0.001, value=298.15)
         st.metric("Cantidad de sustancia", f"{gas_ideal(p, v, t):.6g} mol")
         st.write(f"Sustitución: n = ({p:g} × {v:g}) / ({R:.7g} × {t:g})")
-        st.write(GUIA[seccion][1])
+        lectura(GUIA[seccion][1])
         sensibilidad(seccion,[("Presión (Pa)",p),("Volumen (m³)",v),("Temperatura (K)",t)],[p,v,t],lambda *z:(gas_ideal(*z),),["Cantidad (mol)"],[gas_ideal(p,v,t)])
     elif seccion == "Flujo en tuberías":
-        st.header("Reynolds y caída de presión")
         teoria(seccion)
+        rotulo("01 / Modelo y parámetros")
         st.latex(r"Re=\frac{\rho v D}{\mu},\quad \Delta P=f\frac{L}{D}\frac{\rho v^2}{2}")
         a, b, c = st.columns(3)
         rho = a.number_input("Densidad (kg/m³)", min_value=0.001, value=998.0)
@@ -67,7 +69,7 @@ try:
             st.metric("Factor Darcy", f"{f:.5f}")
             st.metric("Caída de presión", f"{perdida_presion_darcy(f,lon,d,rho,vel):,.2f} Pa")
             st.caption("Laminar: 64/Re. Turbulento: Swamee-Jain. Sin pérdidas menores.")
-        st.write(GUIA[seccion][1])
+        lectura(GUIA[seccion][1])
         def modelo_flujo(rho,mu,vel,d,lon,rr):
             re=reynolds(rho,vel,d,mu)
             if re==0:
@@ -78,8 +80,8 @@ try:
         vf=[rho,mu,vel,d,lon,rr]
         sensibilidad(seccion,list(zip(["Densidad (kg/m³)","Viscosidad (Pa s)","Velocidad (m/s)","Diámetro (m)","Longitud (m)","Rugosidad relativa"],vf)),vf,modelo_flujo,["Reynolds","Caída de presión (Pa)"],modelo_flujo(*vf),2)
     elif seccion == "Calor sensible":
-        st.header("Calor sensible")
         teoria(seccion)
+        rotulo("01 / Modelo y parámetros")
         st.latex(r"Q=mc_p(T_f-T_i)")
         a, b = st.columns(2)
         masa = a.number_input("Masa (kg)", min_value=0.0, value=2.0)
@@ -88,11 +90,11 @@ try:
         tf = b.number_input("Temperatura final (°C)", value=80.0)
         st.metric("Calor transferido", f"{calor_sensible(masa,cp,ti,tf)/1000:,.3f} kJ")
         st.caption("Q positivo: calentamiento; Q negativo: enfriamiento. Sin cambio de fase.")
-        st.write(GUIA[seccion][1])
+        lectura(GUIA[seccion][1])
         sensibilidad(seccion,[("Masa (kg)",masa),("Cp (J/kg K)",cp),("Ti (°C)",ti),("Tf (°C)",tf)],[masa,cp,ti,tf],lambda *z:(calor_sensible(*z)/1000,),["Calor (kJ)"],[calor_sensible(masa,cp,ti,tf)/1000],3)
     elif seccion == "Reactores":
-        st.header("Reactores ideales de primer orden")
         teoria(seccion)
+        rotulo("01 / Modelo y parámetros")
         st.latex(r"C_A(t)=C_{A0}e^{-kt},\quad X_{CSTR}=\frac{k\tau}{1+k\tau},\quad X_{PFR}=1-e^{-k\tau}")
         a, b, c = st.columns(3)
         c0 = a.number_input("Concentración inicial (mol/L)", min_value=0.0, value=1.0)
@@ -109,13 +111,13 @@ try:
         st.line_chart(datos.set_index("Tiempo (s)"))
         conv=pd.DataFrame({"Tiempo (s)":tiempos,"CSTR (%)":[100*conversion_cstr_primer_orden(k,x) for x in tiempos],"PFR (%)":[100*conversion_pfr_primer_orden(k,x) for x in tiempos]})
         st.line_chart(conv.set_index("Tiempo (s)"))
-        st.write(GUIA[seccion][1])
+        lectura(GUIA[seccion][1])
         st.download_button("Descargar datos CSV", datos.to_csv(index=False).encode("utf-8-sig"),
                            file_name="reactor_batch.csv", mime="text/csv")
         st.caption("Reacción irreversible, isotérmica, volumen constante y reactores ideales.")
     elif seccion == "Conversión de unidades":
-        st.header("Conversión de unidades")
         teoria(seccion)
+        rotulo("01 / Modelo y parámetros")
         opciones = {
             "Presión": ["Pa","kPa","bar","atm","psi"],
             "Energía": ["J","kJ","cal","kcal"],
@@ -128,12 +130,11 @@ try:
         origen = b.selectbox("Desde", opciones[mag])
         destino = c.selectbox("Hasta", opciones[mag], index=1)
         st.metric("Resultado", f"{convertir(valor,origen,destino,mag):.8g} {destino}")
-        st.write(GUIA[seccion][1])
+        lectura(GUIA[seccion][1])
         sensibilidad(seccion,[(f"Entrada ({origen})",valor)],[valor],lambda x:(convertir(x,origen,destino,mag),),[f"Salida ({destino})"],[convertir(valor,origen,destino,mag)])
     else:
         mostrar(seccion)
 except (ValueError, OverflowError, ZeroDivisionError) as error:
     st.error(str(error))
 
-st.divider()
-st.caption("Proyecto bajo licencia MIT · Los modelos simplificados requieren validación independiente.")
+pie(__version__)

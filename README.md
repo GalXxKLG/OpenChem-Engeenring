@@ -2,7 +2,7 @@
 
 Proyecto de código abierto para estudiantes de ingeniería química. Incluye calculadoras educativas, documentación en español e interfaz web en Streamlit.
 
-**Estado:** versión 0.4.0. No es software certificado para diseño industrial.
+**Estado:** versión 0.5.0. No es software certificado para diseño industrial.
 
 ## Aplicación en línea
 
@@ -57,6 +57,15 @@ Los modelos son educativos y los ejemplos son datos ilustrativos, no resultados 
 - Nuevas operaciones: balance con reacción, extracción líquido-líquido, adsorción de Langmuir, convección, dilución y transferencia por película.
 - Descarga de curvas en CSV; cada barrido cambia una sola variable y omite estados inválidos.
 - Las curvas son predicciones de modelos, no mediciones experimentales.
+
+### Versión 0.5.0 — rediseño de producto
+
+- Identidad de laboratorio con portada, diagrama de proceso, catálogo de tarjetas y navegación por materias.
+- Búsqueda, favoritos y herramientas recientes durante la sesión.
+- Calculadoras de fichas con panel de parámetros, ejemplo restablecible, métricas y pestañas de análisis, modelo y exportación.
+- Contexto de aplicación y errores comunes para las 40 herramientas.
+- Comparativas específicas de equilibrio, reactores, Ergun, titulación y efectividad-NTU.
+- CSS adaptable; la aplicación conserva Streamlit y no necesita servicios adicionales.
 
 ## Referencias de estudio
 

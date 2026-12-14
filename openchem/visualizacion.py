@@ -38,10 +38,10 @@ def curva(df,x,y,actual=None):
         graf=graf+puntos+marca
     else:
         graf=graf+puntos
-    st.altair_chart(graf.properties(height=290).interactive(),use_container_width=True)
+    st.altair_chart(graf.properties(height=320).configure_axis(labelFontSize=12,titleFontSize=12,gridColor="#dce6e8",gridOpacity=.65).configure_view(stroke=None).interactive(),use_container_width=True)
 
 def sensibilidad(nombre, entradas, valores, funcion, salidas, resultados, indice=0):
-    st.subheader("Explorador gráfico")
+    st.markdown("**Explorador de sensibilidad**")
     st.caption("Modifica una variable a la vez. Los demás datos permanecen constantes; el punto naranja representa tu cálculo actual.")
     etiquetas=[v[0] for v in entradas]
     a,b=st.columns(2)
@@ -88,4 +88,7 @@ def sensibilidad(nombre, entradas, valores, funcion, salidas, resultados, indice
     curva(df,x,y,(v,resultados[j]))
     if df[y].isna().any():
         st.caption("Se omiten estados fuera de las condiciones del modelo.")
+    if df[y].notna().any():
+        validos=df[y].dropna()
+        st.caption(f"Intervalo de resultados válidos: {validos.min():.5g} a {validos.max():.5g}. Son predicciones del modelo, no datos medidos.")
     st.download_button("Descargar curva CSV",df.to_csv(index=False).encode("utf-8-sig"),file_name="openchem_curva.csv",mime="text/csv",key="curva_"+nombre)
