@@ -13,3 +13,15 @@ def test_todas_las_pantallas():
             app.sidebar.radio[0].set_value(herramienta).run()
             assert not app.exception, herramienta
             assert not app.error, herramienta
+
+
+def test_busqueda_y_acceso():
+    app=AppTest.from_file(Path(__file__).resolve().parents[1] / "app.py",default_timeout=30).run()
+    app.text_input[0].set_value("Ergun").run()
+    assert not app.exception
+    botones=[b for b in app.button if "Ergun" in b.label]
+    assert len(botones)==1
+    botones[0].click().run()
+    assert not app.exception
+    assert not app.error
+    assert app.sidebar.radio[0].value=="Lecho empacado (Ergun)"

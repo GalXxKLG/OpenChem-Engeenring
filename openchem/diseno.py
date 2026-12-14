@@ -9,8 +9,9 @@ def aplicar():
     [data-testid="stMetric"] {border:1px solid rgba(110,130,140,.22);border-radius:14px;padding:1rem;background:rgba(29,125,113,.045)}
     [data-testid="stMetricValue"] {font-variant-numeric:tabular-nums;font-size:1.8rem}
     .oc-eyebrow {font-size:.73rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#278678}
-    .oc-hero {border:1px solid rgba(110,130,140,.28);border-radius:22px;padding:clamp(1.3rem,4vw,3rem);background:linear-gradient(115deg,rgba(21,125,109,.12),rgba(45,82,110,.04));margin-bottom:1.5rem}
-    .oc-hero h1 {font-size:clamp(1.9rem,4vw,3.2rem);line-height:1.1;margin:.65rem 0;font-weight:750;letter-spacing:-.035em}
+    [data-testid="stVerticalBlockBorderWrapper"] {border-radius:16px}
+    .oc-hero {border:1px solid rgba(110,130,140,.28);border-radius:22px;padding:clamp(1.3rem,4vw,3rem);background:radial-gradient(circle at 93% 5%,rgba(51,173,150,.20),transparent 48%),linear-gradient(130deg,#102D38,#184C51);margin-bottom:1.5rem}
+    .oc-hero .oc-eyebrow{color:#9FE5D5}.oc-hero h1,.oc-hero p{color:#F6FBFB}.oc-hero h1 {font-size:clamp(1.9rem,4vw,3.2rem);line-height:1.1;margin:.65rem 0;font-weight:750;letter-spacing:-.035em}
     .oc-hero p {max-width:42rem;font-size:1.02rem;line-height:1.6;margin:0}
     .oc-card {font-size:.84rem;opacity:.82;line-height:1.45;margin-bottom:.5rem}
     @media (max-width:640px){.block-container{padding-top:1rem}.oc-hero{border-radius:15px}}
@@ -27,6 +28,8 @@ def inicio(grupos,version):
     a.metric("Herramientas",sum(map(len,grupos.values())))
     b.metric("Áreas de estudio",len(grupos))
     c.metric("Licencia","MIT")
+    st.markdown("### Tu espacio de trabajo")
+    st.caption("Explora un concepto, cambia las condiciones y observa cómo responde el modelo.")
     st.subheader("Explora el laboratorio")
     buscar=st.text_input("Buscar herramienta o materia",placeholder="Ej. reactores, Ergun, termodinámica…").strip().casefold()
     import unicodedata
@@ -45,4 +48,6 @@ def inicio(grupos,version):
                     st.caption(f"{len(hs)} herramientas")
                     for h in hs:
                         st.button(h,key="home_"+g+"_"+h,on_click=abrir,args=(g,h),use_container_width=True)
+    st.divider()
+    st.markdown("**Aprende con cada cálculo.** Explora las explicaciones y los gráficos de sensibilidad dentro de cada herramienta.")
     st.caption("Uso académico · No sustituye la validación experimental ni el diseño profesional.")

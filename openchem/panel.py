@@ -4,6 +4,9 @@ import pandas as pd
 import streamlit as st
 from openchem import ingenieria as e
 from openchem import avanzados as a
+from openchem import operaciones as o
+from openchem.aprendizaje import GUIA, interpretar
+from openchem.visualizacion import sensibilidad, curva
 
 # Etiqueta, valor inicial, paso, formato: se conserva la precisión visible.
 def campo(label,value):
@@ -12,7 +15,8 @@ def campo(label,value):
 
 def exportar(datos, nombre):
     tabla=pd.DataFrame(datos)
-    st.dataframe(tabla,hide_index=True,use_container_width=True)
+    with st.expander("Tabla de datos y resultados"):
+        st.dataframe(tabla,hide_index=True,use_container_width=True)
     a,b=st.columns(2)
     a.download_button("Descargar CSV",tabla.to_csv(index=False).encode("utf-8-sig"),
                       file_name=nombre+".csv",mime="text/csv")
@@ -145,6 +149,22 @@ MODELOS.update({
  [("x",2),("u(x)",.1),("y",3),("u(y)",.2)],a.incertidumbre_producto,["Producto","Incertidumbre estándar"]),
 })
 
+
+MODELOS.update({
+ "Balance con reacción": ("Balances de materia y energía",r"F_A=F_{A0}(1-X),\quad F_B=F_{B0}+2F_{A0}X",
+ "Reacción única A → 2B. Flujo molar estacionario, sin otras especies.",[("FA0 (mol/s)",10),("Conversión (fracción)",.5),("FB0 (mol/s)",2)],o.reaccion,["FA (mol/s)","FB (mol/s)","Flujo total (mol/s)"]),
+ "Extracción líquido-líquido": ("Termodinámica y separación",r"E=\frac{KS/F}{1+KS/F}",
+ "Una etapa ideal, fases inmiscibles, concentraciones diluidas y K en base másica.",[("Coeficiente de reparto K",2),("Relación solvente/alimentación",1)],o.extraccion,["Fracción extraída","Fracción remanente"]),
+ "Adsorción: Langmuir": ("Termodinámica y separación",r"q=q_{max}\frac{KC}{1+KC}",
+ "Monocapa en equilibrio, sitios equivalentes; no predice cinética.",[("qmax (mg/g)",100),("K (L/mg)",.1),("Concentración (mg/L)",10)],o.langmuir,["Carga (mg/g)","Cobertura"]),
+ "Convección térmica": ("Ingeniería de calor",r"\dot Q=hA(T_s-T_f)",
+ "Coeficiente convectivo dado, estado estacionario.",[("h (W/m² K)",25),("Área (m²)",2),("Superficie (°C)",80),("Fluido (°C)",20)],o.conveccion,["Potencia térmica (W)"]),
+ "Dilución de soluciones": ("Química analítica",r"C_1V_1=C_2V_2",
+ "Dilución sin reacción: no calcula neutralización ni pH.",[("Concentración inicial (mol/L)",1),("Volumen inicial (mL)",10),("Volumen final (mL)",100)],o.dilucion,["Concentración final (mol/L)","Moles de soluto"]),
+ "Transferencia de masa: película": ("Fenómenos de transporte",r"J=k_c(C_s-C_b),\quad \dot n=JA",
+ "Coeficiente de película conocido, transporte estacionario sin reacción.",[("Coeficiente (m/s)",.01),("Área (m²)",2),("C superficie (mol/m³)",5),("C seno (mol/m³)",1)],o.pelicula,["Flujo (mol/m² s)","Tasa (mol/s)"]),
+})
+
 NUMERICOS=["Interpolación Newton / Lagrange","Regresión lineal","Integración por trapecios"]
 GRUPOS={}
 for nombre,modelo in MODELOS.items():
@@ -155,6 +175,7 @@ GRUPOS["Control de procesos"].append("Simulador PID")
 
 def _numericos(nombre):
     st.header(nombre)
+    teoria(nombre)
     st.caption("Introduce pares x,y. Utiliza punto decimal y una fila por par. Máximo 50 puntos.")
     texto=st.text_area("Datos x,y","0,1\n1,3\n2,5\n3,7",height=140)
     try:
@@ -174,6 +195,12 @@ def _numericos(nombre):
         st.metric("Lagrange",f"{vlag:.9g}")
         st.metric("Newton",f"{vnew:.9g}")
         st.caption("Los dos métodos representan el mismo polinomio; puede haber diferencias de redondeo.")
+        if len(xs)<=15:
+            xx=[min(xs)+(max(xs)-min(xs))*i/100 for i in range(101)]
+            curva(pd.DataFrame({"x":xx,"P(x)":[e.newton(xs,ys,z) for z in xx]}),"x","P(x)",(x,vnew))
+        else:
+            st.caption("Gráfica de interpolación limitada a 15 nodos por estabilidad numérica.")
+        st.write(f"Diferencia absoluta entre métodos: {abs(vlag-vnew):.4g}.")
         exportar({"Método":["Lagrange","Newton"],"x":[x,x],"P(x)":[vlag,vnew]},"interpolacion")
     elif nombre=="Integración por trapecios":
         st.latex(r"I\approx\sum_i\frac{(x_{i+1}-x_i)(y_i+y_{i+1})}{2}")
@@ -190,12 +217,23 @@ def _numericos(nombre):
         st.metric("R²",f"{r2:.6g}" if r2 is not None else "Indeterminado")
         df=pd.DataFrame({"x":xs,"Medido":ys,"Ajuste":[m*x+b for x in xs]})
         st.line_chart(df.sort_values("x").set_index("x"))
+        df["Residuo"]=df["Medido"]-df["Ajuste"]
+        st.caption("Residuos: diferencias entre medición y predicción.")
+        st.bar_chart(df.set_index("x")["Residuo"])
         exportar(df,"regresion")
+
+
+def teoria(nombre):
+    concepto,lectura,_=GUIA[nombre]
+    with st.expander("Aprende el concepto · ¿cómo funciona?"):
+        st.markdown(concepto)
+        st.markdown("**Cómo interpretar:** "+lectura)
 
 
 def mostrar(nombre):
     if nombre=="Simulador PID":
         st.header(nombre)
+        teoria(nombre)
         st.caption("Proceso lineal de primer orden, ganancia unitaria. PID ideal discreto, sin saturación ni ruido; derivada sobre la medición.")
         st.latex(r"\tau\dot y+y=u")
         cols=st.columns(2)
@@ -208,6 +246,8 @@ def mostrar(nombre):
         st.line_chart(df.set_index("Tiempo (s)")[["Consigna","Respuesta"]])
         st.line_chart(df.set_index("Tiempo (s)")[["Acción de control"]])
         st.metric("Respuesta final",f"{df['Respuesta'].iloc[-1]:.6g}")
+        error=df["Consigna"].iloc[-1]-df["Respuesta"].iloc[-1]
+        st.write(f"Error al final de la simulación: {error:.5g}. No implica que se haya alcanzado el estado estacionario.")
         exportar(df,"simulacion_pid")
         return
     if nombre in NUMERICOS:
@@ -215,8 +255,10 @@ def mostrar(nombre):
         return
     _,formula,nota,entradas,funcion,salidas=MODELOS[nombre]
     st.header(nombre)
+    teoria(nombre)
     st.latex(formula)
     st.caption(nota)
+    st.markdown("##### Parámetros de operación")
     cols=st.columns(2)
     vals=[]
     for i,(label,valor) in enumerate(entradas):
@@ -227,6 +269,9 @@ def mostrar(nombre):
     metricas=st.columns(min(3,len(salidas)))
     for i,(label,valor) in enumerate(zip(salidas,resultados)):
         metricas[i%len(metricas)].metric(label,f"{valor:.8g}" if valor is not None else "Fase ausente")
+    st.markdown("##### Lectura de ingeniería")
+    st.write(interpretar(nombre,vals,resultados) or GUIA[nombre][1])
+    sensibilidad(nombre,entradas,vals,funcion,salidas,resultados,GUIA[nombre][2])
     with st.expander("Modelo, datos y procedimiento",expanded=False):
         st.markdown("**1. Datos de entrada y unidades**")
         st.table(pd.DataFrame({"Variable":[i[0] for i in entradas],"Valor":vals}))
